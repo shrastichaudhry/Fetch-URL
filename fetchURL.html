@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Fetch</title>
+</head>
+<body>
+    <h1>TECH NEWS</h1>
+    <button class="topic" data-topic="AI">AI</button>
+    <button class="topic" data-topic="ML">ML</button>
+    <button class="topic" data-topic="javascript">javascript</button>
+    <button class="topic" data-topic="cyber">cyber</button>
+    <div id="news"></div>
+    <script>
+       
+       const newsContainer = document.getElementById("news");
+    //    Fetch news
+    async function fetchNews(topic) {
+        try {
+            newsContainer.innerHTML = "Loading...";
+
+            const url = `https://hn.algolia.com/api/v1/search?query=${topic}`;
+            const result = await fetch(url);
+            const data = await result.json();
+
+            showNews(data.hits);
+        }
+        catch(error) {
+            newsContainer.innerHTML = "Failed to load news";
+            console.log(error);
+        }
+    }
+
+    function showNews(articles){
+        newsContainer.innerHTML = "";
+        articles.forEach(articles => {
+            const title = articles.title || articles.story_title;
+            const url = articles.url || articles.story_url;
+
+            if(!url) return;
+
+            const div = document.createElement("div");
+
+            div.innerHTML = `
+            <h3>${title}</h3>
+            <a href="${url}" target="_blank">Read</a>
+            <hr>
+            `;
+
+            newsContainer.appendChild(div);
+
+            const topics = document.querySelectorAll(".topic");
+
+            topics.forEach(btn=> {
+                btn.addEventListener("click", ()=> {
+                    fetchNews(btn.dataset.topic);
+                })
+            });
+
+            
+        });
+    }
+
+    fetchNews("technology");
+
+
+    </script>
+</body>
+</html>
